@@ -15,3 +15,4 @@ Code for the book *15 Real World Projects* by ML Manuals. One folder per project
 | 9. Help Desk Bot with Evals and Guardrails | [project09_rag_helpdesk](project09_rag_helpdesk) |
 | 10. Receipt and Invoice Extractor | [project10_invoice_extractor](project10_invoice_extractor) |
 | 11. Support Agent with Tools and Human Approval | [project11_support_agent](project11_support_agent) |
+| 12. Research Agent with MCP | [project12_research_agent](project12_research_agent) |
