@@ -11,3 +11,4 @@ Code for the book *15 Real World Projects* by ML Manuals. One folder per project
 | 5. Image Classifier with Transfer Learning | [project05_image_classifier](project05_image_classifier) |
 | 6. Fruit Detector for Your Own Objects | [project06_fruit_detector](project06_fruit_detector) |
 | 7. Support Ticket Classifier with BERT | [project07_ticket_classifier](project07_ticket_classifier) |
+| 8. Teaching a Small LLM with LoRA | [project08_lora_sql](project08_lora_sql) |

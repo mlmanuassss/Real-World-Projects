@@ -1,0 +1,6 @@
+transformers
+peft
+torch
+jinja2
+pandas
+numpy
