@@ -1,0 +1,5 @@
+ultralytics
+torch
+pandas
+numpy
+pillow
