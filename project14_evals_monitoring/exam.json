@@ -1,0 +1,602 @@
+[
+ {
+  "question": "I'm writing a Flask extension whose views need to use a model class the user supplies. How can the views get at that model at request time, and how can I make sure the user's own model fits what my extension expects?",
+  "answer": "Store the model as an attribute on the extension (e.g. `post_model`), register the extension in `app.extensions` inside `init_app`, and read it in views via `current_app.extensions[\"simple_blog\"].post_model`. To make sure custom models fit, provide a base class (like `blog.BasePost`) that users subclass and then assign to `blog.post_model`.",
+  "chunk": 193
+ },
+ {
+  "question": "I'm setting a boolean flag through an environment variable and loading it into my Flask app's config, but I'm getting unexpected truthy values. What strings will actually be parsed as booleans by default, and how can I change how values get converted?",
+  "answer": "With the default JSON parsing, only lowercase \"true\" and \"false\" are valid boolean values, and any other non-empty string is treated as True by Python. You can change the conversion by passing a different function via the `loads` argument of `from_prefixed_env`.",
+  "chunk": 90
+ },
+ {
+  "question": "In my Flask app I want a POST endpoint to kick off a Celery job without making the HTTP response wait for it. How do I trigger the job, and what should the endpoint send back to the client?",
+  "answer": "Call the task's delay() method with the arguments (e.g. add_together.delay(a, b)) so it runs in the background, provided a Celery worker is running. Return the running task's result id rather than the result itself, so the response isn't blocked and the id can be used later to fetch the result.",
+  "chunk": 248
+ },
+ {
+  "question": "I want to add my own event notifications to my Flask app using blinker. How do I set up a custom namespace and define a new signal like 'model-saved', and how can I check its name later?",
+  "answer": "Import Namespace from blinker, create an instance (e.g. my_signals = Namespace()), then call its signal method with a unique name, such as model_saved = my_signals.signal('model-saved'). The signal's name, which aids debugging, can be read via its name attribute.",
+  "chunk": 412
+ },
+ {
+  "question": "I want to write my Flask view with async def and await a database call. What do I need to install, and can I do the same thing in class-based views?",
+  "answer": "Install Flask with the async extra (pip install flask[async]), which lets routes and other handlers be coroutine functions using async def and await. Class-based views support this too: dispatch_request in View subclasses and the HTTP method handlers in MethodView subclasses can be coroutines.",
+  "chunk": 30
+ },
+ {
+  "question": "I registered a blueprint without any URL prefix and put CSS files in its own static directory, but they return 404. Why can't I reach them, and will Flask fall back to the blueprint's folder like it does for templates?",
+  "answer": "Without a url_prefix, the blueprint's static URL would be /static, which conflicts with the application's own /static route, and the application's route takes precedence. Unlike template folders, a blueprint's static folder is not searched when the file is missing from the application's static folder, so the files can't be accessed.",
+  "chunk": 46
+ },
+ {
+  "question": "I'm building a Flask app with separate login and blog features. How can I group related views into their own modules and hook them up to the app later in the factory function, rather than attaching them straight to the app?",
+  "answer": "Use a Blueprint: register the related views and code with the blueprint instead of the application, then register the blueprint with the app inside the factory function. For example, create `bp = Blueprint('auth', __name__, url_prefix='/auth')` in its own module like `flaskr/auth.py`.",
+  "chunk": 514
+ },
+ {
+  "question": "How do I build and validate a WTForms registration form inside a Flask route, and where do I read the submitted field values from once it passes validation?",
+  "answer": "Create the form from request.form (for POST data, or request.args for GET), then call form.validate() on a POST, which returns True if the data is valid. After it validates, read each field's value with form.<NAME>.data, for example form.username.data.",
+  "chunk": 340
+ },
+ {
+  "question": "I'm tired of exporting FLASK_APP and a custom port every time I open a new terminal. Is there a way to have the flask command load these settings automatically from a file?",
+  "answer": "Yes. Install python-dotenv, and the flask command will automatically load environment variables from the .env and .flaskenv files, and you can load an additional file with the --env-file option. This avoids setting --app/FLASK_APP or options like FLASK_RUN_PORT manually each time.",
+  "chunk": 59
+ },
+ {
+  "question": "I want each customer to get their own copy of my Flask app based on which subdomain they visit, with a separate configuration for each. How do I set that up?",
+  "answer": "Create your application inside a function (the app factory pattern) so you can instantiate it on demand, configure your webserver to send all subdomains to your app, and use a simple WSGI application that reads the subdomain and dynamically creates the matching user-specific instance.",
+  "chunk": 230
+ },
+ {
+  "question": "In my Flask view I want to remember a user's name between visits by storing a small value in the browser, and later read it back without my code crashing if it was never set. How do I write and read that value?",
+  "answer": "To store it, build the response with make_response and call set_cookie on it (e.g. resp.set_cookie('username', 'the username')) before returning it. To read it, use request.cookies.get('username'), which returns None instead of raising a KeyError when the cookie is missing, unlike request.cookies['username'].",
+  "chunk": 367
+ },
+ {
+  "question": "My Flask project is getting big and messy. Is there a built-in way to split it into reusable components, and is that component object a full app in its own right?",
+  "answer": "Yes, Flask offers blueprints for organizing an application into components and supporting common patterns, within one app or across several. A Blueprint behaves much like a Flask application object but is not an application itself; it is a plan for how to build or extend one.",
+  "chunk": 36
+ },
+ {
+  "question": "How can I make Flask keep the order in which query string and form values were submitted, instead of the default behavior?",
+  "answer": "Create a Request subclass that sets parameter_storage_class to ImmutableOrderedMultiDict (from werkzeug.datastructures), then subclass Flask and set its request_class attribute to that custom request class.",
+  "chunk": 321
+ },
+ {
+  "question": "I need my Flask app served on port 80 using mod_wsgi-express, but I don't want the worker processes running as root. How do I do that?",
+  "answer": "Run mod_wsgi-express with sudo so it can bind to the privileged port, and pass --user and --group (e.g. --user hello --group hello) so the worker processes drop permissions to that non-root user and group. The virtualenv and application should be installed as that user.",
+  "chunk": 127
+ },
+ {
+  "question": "I'm building a reusable blueprint and need to read my app's config inside a view, but there's no app object I can import without causing circular imports. How can I get at the app's settings?",
+  "answer": "Use the current_app proxy instead of importing the app instance. Flask pushes an application context automatically while handling a request (and when running CLI commands), and current_app points to the application handling that activity, so you can access attributes like config through it.",
+  "chunk": 23
+ },
+ {
+  "question": "I'm pointing the Flask CLI at a module that has no global Flask object, only a factory function. How do I give that factory arguments when I specify it, and do string values need any special handling?",
+  "answer": "Put parentheses after the factory name, and whatever is inside is parsed as Python literals and passed as positional and keyword arguments to the function. Strings must still be enclosed in quotes.",
+  "chunk": 54
+ },
+ {
+  "question": "I want parts of my page to update without a full reload or a form submit and redirect. What does Flask recommend for making requests from the browser, and do I still need jQuery or XHR?",
+  "answer": "Add JavaScript that calls the built-in fetch API and replaces content on the page, instead of submitting a form and redirecting to re-render the template. Older AJAX approaches like XHR or jQuery are no longer needed in modern browsers, though you can still use them or another library if your application requires it.",
+  "chunk": 271
+ },
+ {
+  "question": "My web server (not Flask) serves the uploaded files directly, so I have no view function for downloads, but url_for still needs to generate the download links. How do I set that up?",
+  "answer": "Register the download endpoint with app.add_url_rule using the same URL rule (\"/uploads/<name>\"), the endpoint name \"download_file\", and build_only=True. That lets url_for build the URLs without any view function.",
+  "chunk": 260
+ },
+ {
+  "question": "How does Flask decide which directory a blueprint treats as its home folder for resources, and how can I check what it picked?",
+  "answer": "The folder is derived from the second argument given to Blueprint (typically __name__): if it names a Python package, that package's folder is used, and if it names a module, the package containing that module is used. You can see the resulting location by reading the blueprint's root_path property.",
+  "chunk": 44
+ },
+ {
+  "question": "Why do I have to create my own Flask instance and give it my module's name, instead of the framework just providing a ready-made app so I could simply import a route decorator and use it?",
+  "answer": "Flask follows WSGI, which requires one central callable object to implement the application, and in Flask that is an instance of the Flask class that each application creates itself with the module name. Without this explicit object, the code would look like a hypothetical version that just imports a `route` decorator directly.",
+  "chunk": 145
+ },
+ {
+  "question": "How do I turn on the auto-reloader and interactive debugger when starting my Flask app from the command line, and does the position of the flag matter?",
+  "answer": "Add the --debug option when running the app, e.g. `flask --app hello run --debug`, which enables the interactive debugger and reloader by default. The flag can also be given to the top-level flask command (`flask --app hello --debug run`), and both forms are equivalent.",
+  "chunk": 56
+ },
+ {
+  "question": "How can I make my Flask endpoint accept a changing value in the address, like a username, and get that value inside my view function?",
+  "answer": "Wrap the changing part of the URL rule in angle brackets, such as '/user/<username>', and Flask will pass it to the function as a keyword argument of the same name. You can optionally add a converter, like <converter:variable_name>, to specify the argument's type.",
+  "chunk": 350
+ },
+ {
+  "question": "I'm storing a pretty long notification string to show the user after a redirect, but it never appears and I don't get any error. What could be causing this?",
+  "answer": "Flask's message flashing relies on session cookies, and browsers and sometimes web servers limit cookie size. If the flashed message is too large for the session cookie, flashing fails silently, so the message never shows and no error is raised.",
+  "chunk": 265
+ },
+ {
+  "question": "If I mount a group of routes under a URL prefix that contains a variable part, how do those variable parts get handed to my view functions?",
+  "answer": "When a blueprint is registered with a URL prefix or subdomain containing parameters, those parameters become common view arguments (with defaults) shared by all view functions in that blueprint.",
+  "chunk": 37
+ },
+ {
+  "question": "When I run a SQL insert from my Flask view with user-submitted data, how should I pass the values so I'm protected from SQL injection?",
+  "answer": "Write the SQL query with ? placeholders where the user input goes, and pass a tuple of the actual values as the second argument to db.execute. The database library then escapes the values, which protects against SQL injection.",
+  "chunk": 517
+ },
+ {
+  "question": "I'm building my Flask app as a package with an __init__.py file, and render_template can't find my hello.html. Where am I supposed to put the templates folder?",
+  "answer": "For a package, the templates folder goes inside the package directory, next to __init__.py (e.g. /application/templates/hello.html). Only when the app is a single module does the templates folder sit beside that module file.",
+  "chunk": 357
+ },
+ {
+  "question": "I want exceptions to bubble up instead of being caught by my app's error handlers, but I haven't configured that option explicitly. In which situations does Flask already do this on its own?",
+  "answer": "If the exception-propagation setting is left unset (None), Flask implicitly treats it as true whenever testing mode or debug mode is enabled, so exceptions are re-raised instead of being handled by the app's error handlers.",
+  "chunk": 75
+ },
+ {
+  "question": "My Flask app is deployed behind a reverse proxy and I want it to trust the forwarded headers. How do I set up the middleware, and why do I have to specify a count for each header?",
+  "answer": "Wrap app.wsgi_app with werkzeug's ProxyFix, passing the number of proxies that set each header (e.g. x_for=1, x_proto=1, x_host=1, x_prefix=1). Because incoming headers can be faked, the counts tell the middleware how many to trust, and a wrong configuration can create a security issue.",
+  "chunk": 132
+ },
+ {
+  "question": "My dev server crashes on startup with an OSError saying the address is already in use. How can I find out what's occupying the port, and how can I get my app running anyway?",
+  "answer": "Another program is probably using port 5000. Find its process ID with netstat or lsof and stop that process, or start the app on a different port, for example with `flask run --port 5001`.",
+  "chunk": 396
+ },
+ {
+  "question": "How do I start my Flask app locally with the interactive debugger and automatic reloading turned on, and where will it be reachable in my browser?",
+  "answer": "Run `flask --app <your_app> run --debug` (for example `flask --app hello run --debug`). This enables debug mode with the interactive debugger and reloader and starts the server at http://localhost:5000/.",
+  "chunk": 395
+ },
+ {
+  "question": "My Flask app is worried about attackers overwhelming it with requests that eat up CPU time or memory. Does Flask have built-in settings to limit this, and can I apply them to just one route?",
+  "answer": "Yes. Flask offers several configuration options for controlling resource use against denial-of-service style attacks, and these can also be set on individual requests so that only that request's behavior is customized.",
+  "chunk": 539
+ },
+ {
+  "question": "If I register a blueprint on my Flask app and later decide I don't want it anymore, is there a way to remove it while the app keeps running?",
+  "answer": "No. Once a blueprint has been registered, you can't unregister it unless you destroy the entire application object and create a new one.",
+  "chunk": 38
+ },
+ {
+  "question": "If I read a field from a submitted form in Flask and it isn't there, what happens, and how should I read query string values like ?key=value so visitors who edit the URL don't hit an error page?",
+  "answer": "Accessing a missing key in the form data raises a KeyError, which results in an HTTP 400 Bad Request page if you don't catch it. For query string parameters, use request.args.get('key', '') or catch the KeyError, since users may alter the URL and a 400 page isn't user friendly.",
+  "chunk": 364
+ },
+ {
+  "question": "I need to set a cookie, but my code runs at a point where no response object has been created yet. Is there a way to do that in Flask, and how do I get a response object to modify when I do have control over it?",
+  "answer": "Cookies are set on response objects. If you want to modify the response yourself, call make_response on the view's return value and then set the cookie on it. If the response doesn't exist yet at the point where you want to set the cookie, you can use the deferred request callbacks pattern.",
+  "chunk": 368
+ },
+ {
+  "question": "I've queued a background job with Celery from my Flask app and have its id. How can I add an endpoint that tells me whether the job has completed, whether it succeeded, and what it returned, without tying up my web workers?",
+  "answer": "Add a route that takes the task id, builds a Celery AsyncResult from it, and returns result.ready(), result.successful(), and the result value (only if ready). The client starts the task with one route and polls this second route, so Flask request workers aren't blocked waiting for the task.",
+  "chunk": 249
+ },
+ {
+  "question": "If I convert my views to async def in Flask, will my app be able to serve more simultaneous users than before?",
+  "answer": "No. Flask is a WSGI app, so each request still occupies one worker even for an async view, and the number of requests handled at once stays the same. Async only helps within a single view, such as running several IO-bound tasks concurrently, and it isn't inherently faster or better for CPU-bound work.",
+  "chunk": 31
+ },
+ {
+  "question": "My Flask app runs behind a reverse proxy and it sees every request as coming from the local server address instead of the real client. How can I get the app to use the real values?",
+  "answer": "Have the HTTP server set X-Forwarded- headers carrying the real values, then wrap the Flask application with Werkzeug's proxy_fix middleware so the app trusts and uses those headers.",
+  "chunk": 131
+ },
+ {
+  "question": "How can I make sure my Flask app reuses a single database connection for the whole request and then closes it automatically when the request ends?",
+  "answer": "Write a get_db() function that checks whether 'db' is already on g and creates the connection only if it isn't, then returns g.db. Register a function with @app.teardown_appcontext that pops 'db' from g and closes it if it exists, so every call during a request gets the same connection and it is closed at the end.",
+  "chunk": 28
+ },
+ {
+  "question": "Why should I generate links in my Flask app with url_for instead of writing the paths directly, especially if I might deploy the app under a subpath like /myapplication?",
+  "answer": "Building URLs with url_for lets you change routes in one place, handles escaping of special characters, and always produces absolute paths. It also correctly accounts for the app being mounted outside the URL root, such as under /myapplication.",
+  "chunk": 353
+ },
+ {
+  "question": "My Flask app sits behind Apache, and I'd like Apache to deliver static downloads itself rather than having Python stream the bytes. Is there a setting that makes Flask add a header so the web server takes over file delivery, and is it enabled by default?",
+  "answer": "Yes, enable the setting that makes Flask set the X-Sendfile header when serving files, so servers like Apache that recognize it can serve the data more efficiently. It defaults to False and only makes sense when using such a server.",
+  "chunk": 80
+ },
+ {
+  "question": "In my Flask app, how can I immediately stop handling a request and return an HTTP error like 404 or 400 when a user leaves out a username or the profile doesn't exist? Will the user get any kind of error page automatically?",
+  "answer": "Use Flask's abort function to stop the request with an HTTP error from werkzeug, such as 400 Bad Request when no username is given or 404 Not Found when the user can't be found. Flask will automatically show a plain black and white error page with a basic description.",
+  "chunk": 173
+ },
+ {
+  "question": "I have a class-based view that does expensive setup work, and it seems wasteful to repeat it on every incoming request. How can I make Flask reuse a single instance, and what should I watch out for when storing per-request data?",
+  "answer": "Set `init_every_request = False` on the view class so only one instance is created and reused for all requests. In that case, writing to `self` is not safe, so store per-request data on `flask.g` instead.",
+  "chunk": 531
+ },
+ {
+  "question": "My Flask app started logging a warning about oversized cookies, and I'm not sure what the size limit is or how to turn the warning off. Which config setting controls this?",
+  "answer": "The MAX_COOKIE_SIZE setting controls the warning from Werkzeug. It defaults to 4093 bytes, since larger cookies may be silently ignored by browsers, and setting it to 0 disables the warning.",
+  "chunk": 85
+ },
+ {
+  "question": "I'm using a Jinja macro to display my WTForms fields, and I want to give the username input a CSS class. How can I pass that through, and why do I need to mark the output as safe in the template?",
+  "answer": "Pass extra keyword arguments to the macro, e.g. render_field(form.username, class='username'), and they are forwarded to the WTForms field function and inserted as HTML attributes on the input. The |safe filter is needed because WTForms returns ordinary Python strings, so you must tell Jinja2 the output is already HTML-escaped.",
+  "chunk": 342
+ },
+ {
+  "question": "No matter how I choose to load my settings, where can I read the values my Flask app ended up with, including ones that extensions add?",
+  "answer": "Use the config attribute of the Flask application object. It holds the loaded configuration values, including those Flask itself sets, those added by extensions, and your own custom settings.",
+  "chunk": 72
+ },
+ {
+  "question": "When Flask begins processing an incoming request on a server worker, how does it make the current app and request environment available, and why doesn't it break if one Flask app calls another?",
+  "answer": "Flask determines that the current thread (or other concurrency unit) is the active context and binds the current application and WSGI environment to it. It does this in a way that lets one application invoke another without breaking.",
+  "chunk": 361
+ },
+ {
+  "question": "I'm writing a Flask extension and want to keep a reference to the app inside my extension object in the constructor. Is that a good idea, and how should the extension get at the app later on?",
+  "answer": "No, you shouldn't store the app on the extension (no `self.app = app`). The extension should only touch the app directly inside `init_app`, and elsewhere use `current_app`, which supports the application factory pattern, avoids circular imports, and makes testing with different configurations easier.",
+  "chunk": 184
+ },
+ {
+  "question": "My form submission to /login keeps failing with a 405 Method Not Allowed error, even though the view function exists. What do I need to change so the endpoint accepts form posts?",
+  "answer": "By default a Flask route only responds to GET requests, so you must allow other methods by passing the methods argument to the route decorator (e.g. methods=['GET', 'POST']), or use the shortcut decorators like @app.post to register a separate view for POST.",
+  "chunk": 354
+ },
+ {
+  "question": "When I use the Flask test client to POST a form with an image upload, how do I override the filename and MIME type that get sent for the file, and do I need to close the file myself?",
+  "answer": "Pass the file value in the data dict as a (file, filename, content_type) tuple to override the detected filename and content type. You don't need to close the file or use a `with open()` block, since file objects are closed automatically after the request is made.",
+  "chunk": 431
+ },
+ {
+  "question": "How can I test a custom domain name on my own Linux machine during development without buying one from a registrar?",
+  "answer": "Edit the hosts file at /etc/hosts and add a line mapping the local IP (127.0.0.1) to the name you want, such as hello.localhost. Some modern Linux systems already resolve any name ending in .localhost to the local machine without a hosts entry.",
+  "chunk": 105
+ },
+ {
+  "question": "I don't want to install python-dotenv, but I still want FLASK_APP to be set automatically whenever I activate my virtual environment on Linux. Where do I put the variable and what line do I add?",
+  "answer": "Add the variable to the end of the virtualenv's activate script, which is .venv/bin/activate for Unix Bash, using a line like `export FLASK_APP=hello`. Activating the virtualenv will then set it.",
+  "chunk": 63
+ },
+ {
+  "question": "When a user uploads a file to my Flask app, is it safe to save it on disk using the name the user's browser sent, and if not, what should I do?",
+  "answer": "No, the client-supplied filename can be forged and should never be trusted. Pass it through Werkzeug's secure_filename function before using it to build the path where you save the file.",
+  "chunk": 366
+ },
+ {
+  "question": "If my test suite reports 100% coverage, can I assume my Flask app is free of bugs, and why or why not?",
+  "answer": "No. Full coverage only means each line and branch was executed by tests, which makes you more confident that changes won't unexpectedly alter other behavior, but it doesn't guarantee the app is bug-free. In particular, it doesn't test how users interact with the application in the browser.",
+  "chunk": 494
+ },
+ {
+  "question": "I'm using a test request context in a shell, but my database connection set up in a before-request hook isn't available and the logged-in user isn't on g. How can I make those hooks run manually?",
+  "answer": "Pushing a request context doesn't run the before-request code, so after pushing it you need to call app.preprocess_request() yourself. If it returns a response object, you can just ignore it.",
+  "chunk": 404
+ },
+ {
+  "question": "Why can't I serve my app directly on port 80 with eventlet, and what should I put in front of it instead?",
+  "answer": "Eventlet shouldn't be run as root because that would make your application code run as root, which is insecure, and non-root processes can't bind to ports 80 or 443. Use a reverse proxy such as nginx or apache-httpd in front of eventlet instead.",
+  "chunk": 111
+ },
+ {
+  "question": "I'm serving a separate Flask app per user based on the first segment of the URL. What happens if my factory function can't find a user for that segment, and how do I make requests still get handled?",
+  "answer": "If the creator function returns None for a given prefix, the dispatcher falls back to the default application instead of failing. You pass that default app as the first argument to the dispatcher, and the factory should simply return None when no user matches the prefix.",
+  "chunk": 233
+ },
+ {
+  "question": "I'm deploying my app to production without using the flask command, and my settings from my dotenv files aren't being picked up. How can I get them loaded?",
+  "answer": "Those files are only loaded automatically by the flask command or when calling Flask.run, so in production you need to call cli.load_dotenv manually.",
+  "chunk": 60
+ },
+ {
+  "question": "How do I get my Flask dev server to restart itself whenever I edit my code and show a browser-based traceback console when a request fails?",
+  "answer": "Start the server with the --debug option, for example `flask --app hello run --debug`. This turns on automatic reloading on code changes and an interactive debugger in the browser on errors, but it should never be used in production because the debugger can run arbitrary Python code and is a major security risk.",
+  "chunk": 347
+ },
+ {
+  "question": "In my Flask blog edit page, how do I put a delete button on the same page as the edit form so that it submits to a different view and asks the user to confirm first?",
+  "answer": "Add a second form containing only a button, with an action attribute that points to the delete view (e.g. via url_for) and method post. Give the button an onclick JavaScript confirm dialog so the user must confirm before it submits, while the first form keeps posting edits to the current update URL.",
+  "chunk": 448
+ },
+ {
+  "question": "I defined a view with a route decorator on a Blueprint I named 'simple_page'. Does that name show up in the URL path, or does it affect something else, like the endpoint?",
+  "answer": "The blueprint's name does not change the URL; it only prefixes the endpoint of the view function. So the view here gets the endpoint 'simple_page.show' while its URL stays as defined in the route.",
+  "chunk": 40
+ },
+ {
+  "question": "I want my view function to return an HTML page and give it a value from the URL. What function do I call, and how do I hand variables to it?",
+  "answer": "Use flask.render_template, passing the name of the template file as the first argument and any variables you want available in the template as keyword arguments, e.g. render_template('hello.html', person=name).",
+  "chunk": 356
+ },
+ {
+  "question": "In my Flask blueprint, how can I make a function run ahead of every request, whatever route is hit, so that the current user's info is loaded from the database and accessible in my views?",
+  "answer": "Register the function with the blueprint's before_app_request decorator so it runs before the view on any URL. It reads the user id from the session, fetches that user from the database, and stores it on g.user for the duration of the request, or sets g.user to None if there's no id or no matching user.",
+  "chunk": 522
+ },
+ {
+  "question": "If one of my functions registered to run ahead of every request returns a value, what happens to the other such functions and to my route's view function?",
+  "answer": "The remaining before-request functions are skipped, and the returned value is treated as the response, so the view function for the matched route is never called.",
+  "chunk": 388
+ },
+ {
+  "question": "I don't want to manage my own server, networking, or domain. Which managed platforms have setup instructions for deploying a Flask app?",
+  "answer": "Services that host web apps without requiring you to maintain your own infrastructure include PythonAnywhere, Google App Engine, Google Cloud Run, AWS Elastic Beanstalk, and Microsoft Azure, all of which have instructions for Flask, WSGI, or Python. The list isn't exhaustive, so you should compare options based on your app's needs, since capabilities, configuration, pricing, and support differ.",
+  "chunk": 123
+ },
+ {
+  "question": "How can I wrap the cursor creation, query execution, and result fetching in a single helper in my SQLite-backed Flask app, with an option to get just one record back?",
+  "answer": "Define a helper like query_db(query, args=(), one=False) that calls get_db().execute(query, args), fetches all rows, closes the cursor, and returns either the first row (or None if there are no results) when one is True, or the full list of rows otherwise.",
+  "chunk": 314
+ },
+ {
+  "question": "When writing tests with Flask's test client, how can I attach URL parameters and custom headers to a request, and what should I pass to submit form fields in a POST?",
+  "answer": "Pass a dict as `query_string` to set URL query parameters and a dict as `headers` to set request headers. For a POST or PUT body, pass `data`; a dict sets form data, while raw bytes are sent as the exact body.",
+  "chunk": 430
+ },
+ {
+  "question": "I'm using a decorator that automatically renders a template from my view's return value. If a view returns a redirect instead of a dict, will it still work, and what template gets used when I don't give a name?",
+  "answer": "Yes. If the view returns something other than a dictionary (such as a redirect or a plain string), the decorator returns it unchanged, and if it returns None an empty dict is used for the context. When no template name is given, it defaults to the request's endpoint with dots replaced by slashes plus '.html'.",
+  "chunk": 336
+ },
+ {
+  "question": "How can I show a one-time confirmation message to a user after they sign in successfully and are sent back to the home page, and which template code displays it?",
+  "answer": "Call flash() with the message in the login view before redirecting to the index route, then in the base layout template loop over the results of get_flashed_messages() and render each one in a list. Child templates such as index.html extend that layout so the message appears on the page they redirect to. A secret key must be set on the app for this to work.",
+  "chunk": 266
+ },
+ {
+  "question": "I'm writing a Flask extension and want to let users set an option like a database URL differently for each deployment. Where should that setting live, and how should I name the key so it doesn't clash with other extensions?",
+  "answer": "Put deployment-specific settings such as a database URL in the application's config (app.config values). Start each configuration key with the extension's name so it doesn't interfere with other extensions.",
+  "chunk": 188
+ },
+ {
+  "question": "How can I filter my Movie documents to only get ones released in 2017 or later, and loop through them to print their names?",
+  "answer": "Call the model's objects attribute with a field name joined to an operator by a double underscore, such as Movie.objects(year__gte=2017), and iterate over the result with a for loop, printing each item's title.",
+  "chunk": 292
+ },
+ {
+  "question": "How do I write pytest tests to check that my blog's create and edit post pages load properly, save changes to the database on valid submissions, and display an error when the title is left empty?",
+  "answer": "Log in with the auth fixture, then confirm a GET to '/create' and '/1/update' returns 200. POST valid data and check in an app context that the post count increased or the title changed. Finally, parametrize a test over both paths that POSTs an empty title and asserts 'Title is required.' appears in the response data.",
+  "chunk": 507
+ },
+ {
+  "question": "My Flask app has to start up fast, for example on App Engine, but registering routes with decorators forces me to import every module up front. Is there another way to register URLs so I can avoid that?",
+  "answer": "Yes, you can use a centralized URL mapping with the add_url_rule function instead of decorators. You set up all the URLs in one file that configures the application, so views don't need to be imported upfront just so Flask can find them.",
+  "chunk": 283
+ },
+ {
+  "question": "Is it possible to host a Django app and a Flask app together inside one Python interpreter, and how would that be set up so they stay separate?",
+  "answer": "Yes. By combining applications at the WSGI level (application dispatching), you can run Flask apps or any WSGI application, including Django, side by side in the same interpreter. Each app stays entirely isolated and runs with its own configuration.",
+  "chunk": 227
+ },
+ {
+  "question": "My Flask API sends back an HTML error page when a lookup fails, which is useless for clients consuming it. How can I make a missing item return a JSON body with a message and a 404 status?",
+  "answer": "Register an error handler for 404 that returns jsonify(error=str(e)) along with the 404 status code, then call abort(404, description=\"...\") in the view when the resource is missing. The description you pass becomes the JSON error message.",
+  "chunk": 179
+ },
+ {
+  "question": "If my Flask app is split across several modules and I register view functions with decorators, will the order in which those routes get defined affect which one matches a request?",
+  "answer": "No. Werkzeug's routing automatically orders routes by complexity, so they can be declared in any order and still work as expected. This is needed because decorators may run in an undefined order when an application is split into multiple modules.",
+  "chunk": 150
+ },
+ {
+  "question": "In my Jinja child template, how can I make the browser tab title and the on-page heading show the same text without typing it twice?",
+  "answer": "Nest the title block inside the header block, as in `<h1>{% block title %}Register{% endblock %}</h1>` within `{% block header %}`. This sets the title block and also outputs its value in the header, so the window title and the page heading share one value.",
+  "chunk": 490
+ },
+ {
+  "question": "In my Flask tutorial app, the auth views call url_for('index') but my index view lives in a blueprint called blog. How can both url_for('index') and url_for('blog.index') resolve to the same / URL?",
+  "answer": "Call app.add_url_rule() to associate the endpoint name 'index' with the '/' URL. Then both url_for('index') and url_for('blog.index') generate the same '/' URL.",
+  "chunk": 440
+ },
+ {
+  "question": "Why does Flask make me create an application object myself instead of relying on a hidden global one, and how does that help when I'm writing unit tests?",
+  "answer": "An implicit application object would allow only one application instance at a time, whereas an explicit one lets you create several. This is useful in unit testing, where you can build a minimal application to test specific behavior, and when that object is deleted everything it allocated is freed.",
+  "chunk": 146
+ },
+ {
+  "question": "I registered a custom 404 page on my blueprint, but when someone visits a URL that doesn't exist, Flask still shows the default error page. Why is my handler ignored, and how can I give different responses depending on the URL path?",
+  "answer": "A blueprint's 404 and 405 handlers only run when raised or triggered via abort() inside one of that blueprint's own views, because a blueprint doesn't own a URL space and the app can't tell which blueprint should handle an invalid URL. To vary handling by URL prefix, register the handler on the app and check request.path (e.g., startswith('/api/')) inside it.",
+  "chunk": 50
+ },
+ {
+  "question": "In my Flask view that accepts both GET and POST, how do I tell which HTTP verb was used and read the username and password a user submitted through an HTML form?",
+  "answer": "Import request from the flask module, then check request.method to see whether the request is a POST or GET, and read submitted form values from the request.form attribute, e.g. request.form['username'] and request.form['password'].",
+  "chunk": 363
+ },
+ {
+  "question": "I'm about to put my Flask app online for real users. Is it okay to keep launching it with the command I use locally, and if not, how do I start it with Waitress when my app is built with a factory function?",
+  "answer": "No, the built-in development server isn't designed to be efficient, stable, or secure, so a production WSGI server should be used instead. After installing Waitress with pip, run `waitress-serve --call 'flaskr:create_app'`, which imports and calls the application factory to get the app, since Waitress doesn't use `--app`.",
+  "chunk": 462
+ },
+ {
+  "question": "I'm writing my own wrapper for Flask views that sends anonymous visitors to the sign-in page and then returns them to where they were headed. How should I write it, and in what order do I stack it with the URL-mapping decorator?",
+  "answer": "Write a decorator that uses functools.wraps and, if g.user is None, returns redirect(url_for('login', next=request.url)); otherwise it calls the original view. Apply it as the innermost decorator, directly above the function, with app.route as the outermost one.",
+  "chunk": 331
+ },
+ {
+  "question": "When I run queries against SQLite in my Flask app, I get tuples back and have to remember column positions. How can I configure the connection so each row comes back as something keyed by column name?",
+  "answer": "Set a row factory on the database connection inside get_db. You can define a function that builds a dict from the cursor description and row and assign it to db.row_factory, or more simply set db.row_factory = sqlite3.Row.",
+  "chunk": 313
+ },
+ {
+  "question": "I can start my Flask app locally with a CLI command, but what exactly does the server do between receiving a browser request and sending back a response, and should I keep using that same server once I go live?",
+  "answer": "The WSGI server is told how to reach your Flask application object, listens for HTTP requests, converts each request into a WSGI environ, calls the app with it, and turns the app's returned data into an HTTP response. The built-in server from `flask run` is meant only for development; once you're done developing, you should switch to a production WSGI server.",
+  "chunk": 215
+ },
+ {
+  "question": "I want a button or script on my page to fetch an HTML snippet from one of my Flask routes and swap it into an existing element without reloading everything. How do I do that?",
+  "answer": "Use JavaScript's fetch with the route's URL (generated via url_for and passed through tojson), read the response as text, and assign that text to the target div's innerHTML. If you're returning an entire page, a redirect is usually the better approach.",
+  "chunk": 279
+ },
+ {
+  "question": "I registered a custom handler for status 500 in my Flask app, but the exception object it receives isn't the error my view code actually raised. How can I get at the original exception inside that handler?",
+  "answer": "Since Flask 1.1.0, a 500 handler is always given an InternalServerError instance rather than the original unhandled error. The original exception can be accessed through the handler argument's `original_exception` attribute (e.g. `e.original_exception`).",
+  "chunk": 172
+ },
+ {
+  "question": "In Flask, how come I can use the current request data inside my view helpers without handing the request in as an argument everywhere?",
+  "answer": "Flask's request context tracks request-level data during a request, and you reach it through the request and session proxies instead of passing the request object to each function. An application context is also pushed whenever a request context is pushed.",
+  "chunk": 381
+ },
+ {
+  "question": "Why can someone on another website get my logged-in users to perform unwanted actions on my Flask app when login is tracked with cookies?",
+  "answer": "When authentication is stored in cookies, being logged in is implicit state that the browser sends with every request to your site, including requests triggered by third-party sites. This lets attackers use social engineering to trick users into performing actions without their knowledge.",
+  "chunk": 544
+ },
+ {
+  "question": "Where should I put my test files relative to my application package, and what naming convention do the test modules and functions need to follow?",
+  "answer": "Put the tests in a `tests` directory located next to the application package (not inside it). Shared setup fixtures go in `tests/conftest.py`, and test modules and the test functions within them must have names starting with `test_`.",
+  "chunk": 496
+ },
+ {
+  "question": "I have lots of routes that begin with a locale segment like /en/ or /de/, and I'd rather not pull that value out manually in every view function. Is there a Flask feature that handles shared URL parts like this, and which version added it?",
+  "answer": "Flask 0.7 added URL processors, which are meant for resources that share a common URL part (such as a language code) so you don't have to handle it in each view function. They are especially useful when combined with blueprints, and can be set up at the application level or per blueprint.",
+  "chunk": 325
+ },
+ {
+  "question": "When writing tests for my app-creating function, which behavior actually needs a dedicated test, and how do I verify that overriding settings works?",
+  "answer": "The only behavior worth testing is whether passed-in config overrides the defaults. Assert that calling create_app() with no arguments leaves testing False, and that calling create_app({'TESTING': True}) makes testing True.",
+  "chunk": 499
+ },
+ {
+  "question": "My Flask app is structured as a package, and loading config files relative to the app's root path isn't finding them where I expect. Is there a better place to put deployment-specific config that stays out of version control, and how can I set where it lives?",
+  "answer": "Use the instance folder (Flask.instance_path, introduced in Flask 0.8), which is meant to be deployment specific and kept out of version control, making it suitable for config files or runtime-changing data. You can let Flask autodetect it or set it explicitly with Flask(__name__, instance_path='/path/to/instance/folder').",
+  "chunk": 97
+ },
+ {
+  "question": "I'm building a small Flask app and wondering if SQLite is a good choice for storing users and posts, or if concurrent writes will cause trouble down the road?",
+  "answer": "SQLite works well for small apps since it needs no separate database server and is built into Python's sqlite3 module. However, simultaneous write requests are handled one at a time and slow down, so a larger application may eventually need a different database.",
+  "chunk": 451
+ },
+ {
+  "question": "How can I make my users' login sessions expire after a short period, and does that help if someone intercepts a cookie and tries to reuse it later?",
+  "answer": "Mark the session as permanent (session.permanent = True) and set PERMANENT_SESSION_LIFETIME in the app config to the desired number of seconds. Flask then rejects signatures older than that value, so lowering it helps mitigate replay attacks using intercepted cookies.",
+  "chunk": 554
+ },
+ {
+  "question": "How can I set up SQLAlchemy in Flask without the declarative extension, by defining a table separately and linking it to a plain Python class so that I can still call User.query?",
+  "answer": "Define a plain class (e.g. User) with a query attribute set via db_session.query_property(), create a separate Table object with its columns using the shared metadata, and then link them by calling mapper(User, users). Querying and inserting then work the same as in the declarative example.",
+  "chunk": 308
+ },
+ {
+  "question": "How can I make my Flask app reject file uploads that are bigger than a certain size, and what error will be triggered when someone exceeds it?",
+  "answer": "Set the MAX_CONTENT_LENGTH key in app.config to the maximum payload size in bytes (e.g., 16 * 1000 * 1000 for 16 megabytes). If a larger file is sent, Flask raises a RequestEntityTooLarge exception (HTTP 413), though the development server may show a connection reset error instead.",
+  "chunk": 261
+ },
+ {
+  "question": "When exactly does Flask set up and tear down the app-level context during a web request, and which one is removed first?",
+  "answer": "Flask pushes an application context and a request context when it starts handling a request. When the request ends, it pops the request context first and then the application context, so the application context normally lasts as long as the request.",
+  "chunk": 24
+ },
+ {
+  "question": "I want a helper that formats prices to be callable inside all of my Jinja templates without passing it from every view. How can I set that up in my Flask app?",
+  "answer": "Register a function with @app.context_processor that defines the helper (e.g., format_price) and returns it in a dictionary, such as dict(format_price=format_price). Since context processors can expose functions as well as values, the helper becomes available in every template in the app.",
+  "chunk": 423
+ },
+ {
+  "question": "My app has a blueprint for its admin area, and I'm worried a template I put in it will clash with one of the same filename elsewhere. How should I organize the template files, what name do I pass to render, and how can I debug it if the wrong one gets loaded?",
+  "answer": "Put the blueprint's templates in a subfolder named after the blueprint inside its templates directory (e.g. blueprints/admin/templates/admin/index.html) and render it as admin/index.html. If the wrong template loads, enable the EXPLAIN_TEMPLATE_LOADING config variable so Flask prints the steps it takes to locate templates on each render_template call.",
+  "chunk": 48
+ },
+ {
+  "question": "How do I write tests for a user signup endpoint in Flask so that I check the page loads, a successful submission sends the user to the login page and saves them in the database, and bad input shows error messages?",
+  "answer": "Write a test that does a GET on /auth/register and expects status 200, then POSTs valid data and checks the Location header is /auth/login, and queries the database inside an app context to confirm the user row exists. Add a parametrized test that posts empty or duplicate usernames/passwords and asserts the expected error message (e.g. 'Username is required.') appears in response.data.",
+  "chunk": 502
+ },
+ {
+  "question": "My unit tests fail on code that reads the current HTTP request because nothing is available outside a real web call. How can I simulate one in a test so I can check its URL path and verb?",
+  "answer": "Use the app's test_request_context context manager in a with statement, e.g. app.test_request_context('/hello', method='POST'), which binds a test request so you can make assertions on request.path and request.method inside the block. Alternatively, pass a full WSGI environment to app.request_context.",
+  "chunk": 362
+ },
+ {
+  "question": "I'm following the Flask tutorial and want the dev server to auto-reload when I edit code and show a browser debugger on errors. What command do I run, and from which directory?",
+  "answer": "From the top-level flask-tutorial directory (not inside the flaskr package), run `flask --app flaskr run --debug`. Debug mode shows an interactive debugger when a page raises an exception and restarts the server whenever the code changes.",
+  "chunk": 469
+ },
+ {
+  "question": "Is it okay to register a blueprint or change the app's configuration inside a function that handles a user's request, or should that happen elsewhere?",
+  "answer": "No. You shouldn't modify the Flask app or Blueprint objects from within view functions that run during requests, because Flask can't detect every case of out-of-order setup. This includes registering blueprints and loading configuration, as well as adding routes or handlers, setting up the Jinja environment, and initializing extensions.",
+  "chunk": 214
+ },
+ {
+  "question": "If a visitor requests a URL that doesn't match any of my defined routes, at what point does Flask actually raise the 404, and do my pre-request hooks still run before that happens?",
+  "answer": "Flask matches the URL early on but only stores the routing error (such as a 404) to handle later. The url_value_preprocessor and before_request functions still run first, and the stored error is raised afterward, just before the view would have been called.",
+  "chunk": 220
+ },
+ {
+  "question": "I'm returning a dict from my Flask view that contains database model objects, and it fails to turn into JSON. Why does this happen and what should I do to fix it?",
+  "answer": "Returning a dict or list is a shortcut for passing it to jsonify, which only serializes supported JSON data types, so everything inside must be JSON serializable. For complex types like database models, first convert them to valid JSON types using a serialization library or a community-maintained Flask API extension.",
+  "chunk": 373
+ },
+ {
+  "question": "Why should I bother packaging my Flask app so it can be installed with pip instead of just running it from my project folder?",
+  "answer": "Installing lets you build a wheel and deploy it like any other library, import the package from any directory rather than only the project folder, have dependencies installed automatically with pip, and let test tools isolate the test environment from the development environment.",
+  "chunk": 474
+ },
+ {
+  "question": "I built an HTML form with a file input and a Flask route that reads the upload, but request.files comes back empty and the file never reaches my server. What could be wrong with my form, and how do I save the file once it does arrive?",
+  "answer": "The form probably lacks the enctype=\"multipart/form-data\" attribute, without which the browser won't send the files at all. Once it's set, read the file from request.files by its field name and call its save method with a server filesystem path.",
+  "chunk": 365
+ },
+ {
+  "question": "I have routes defined with @app.route decorators scattered through my Flask app. How can I move to a setup where all URL-to-function mappings live in one place instead?",
+  "answer": "Put the view functions in a separate module (e.g. views.py) without any route decorators, then in the file that creates the Flask app, register each one with app.add_url_rule('/path', view_func=views.function_name).",
+  "chunk": 284
+ },
+ {
+  "question": "I wrote a class-based view in Flask, but putting @app.route() above the class doesn't work. How do I hook it up to my app so I can generate URLs for it later?",
+  "answer": "Call the class's as_view method with a name to produce a view function, then register that function with the app using add_url_rule. The name passed to as_view is what you use to refer to the view in url_for, since the class itself can't be decorated with @app.route().",
+  "chunk": 528
+ },
+ {
+  "question": "My Flask dev server only restarts when I edit Python files, but I also want it to restart when I change a config text file and a templates-like folder. How can I make it watch those too, and how do I list more than one?",
+  "answer": "Use the `--extra-files` option with `flask run`, giving the additional files or directories separated by `:` (or `;` on Windows), e.g. `flask run --extra-files file1:dirA/file2:dirB/`.",
+  "chunk": 57
+ },
+ {
+  "question": "My code seems totally correct, so why do I still get server exceptions in production, and what kinds of things can cause them?",
+  "answer": "Even correct code will hit exceptions eventually because everything it depends on can fail. Examples include the client ending the request early, an overloaded database or backend server, a full filesystem, a crashed hard drive, a bug in a library you use, or a failed network connection to another system.",
+  "chunk": 162
+ },
+ {
+  "question": "My API needs to verify a hash of the raw body of each incoming request, but by the time my Flask view runs, the JSON or form data has already been parsed. How can I compute a SHA1 digest of the incoming payload?",
+  "answer": "Wrap the WSGI input stream (environ['wsgi.input']) in a class whose read and readline methods update a hashlib.sha1 object as data is consumed, and put that wrapper back into the environment. The hash can then be retrieved from the wrapper once the request data has been read.",
+  "chunk": 299
+ },
+ {
+  "question": "I've defined a set of views in a blueprint, but I want them served under a sub-path like /pages instead of at the site root. How do I do that when attaching the blueprint to my Flask app?",
+  "answer": "Pass a url_prefix argument when registering the blueprint, e.g. app.register_blueprint(simple_page, url_prefix='/pages'). The blueprint's routes are then generated under that prefix, such as '/pages/' and '/pages/<page>'.",
+  "chunk": 41
+ },
+ {
+  "question": "How does Flask decide which of my functions should handle an incoming web request, and can it work backwards to build a link to that function?",
+  "answer": "Flask matches the incoming request's URL against patterns to find the view function that should handle it, and that view returns data Flask turns into the response. Flask can also go the other way and generate a URL for a view from its name and arguments.",
+  "chunk": 513
+ },
+ {
+  "question": "I'm writing a Flask extension and need to keep some per-application state. Where can I attach it on the app, and how should I choose the key so it doesn't clash with other extensions?",
+  "answer": "Store it in the app's `extensions` dict (Flask.extensions). Because that dict is one shared namespace, use a key unique to your extension, such as the extension's name without the \"flask\" prefix.",
+  "chunk": 185
+ },
+ {
+  "question": "In my Flask tests, how can I check which template a view rendered and what variables were passed into it, and why should my signal receiver function accept extra keyword arguments?",
+  "answer": "Write a context manager that connects a receiver to the template_rendered signal for your app, appends each (template, context) pair to a list, and disconnects afterward; then use it around a test client request and assert on the recorded template name and context. The receiver should accept **extra so it won't break if Flask adds new arguments to the signal in the future.",
+  "chunk": 410
+ },
+ {
+  "question": "How do I run all of my Flask app's tests, and what can I do if I want to see each test function listed rather than just dots?",
+  "answer": "Run the `pytest` command, which finds and runs all of your test functions. To see a list of each test function instead of dots, run `pytest -v`.",
+  "chunk": 509
+ },
+ {
+  "question": "My Flask login endpoint returns a redirect after a fetch() call from the browser, but the page never navigates to the new location. How can I make the browser actually go to the redirect target?",
+  "answer": "fetch follows redirects automatically but doesn't change the page, so you need to inspect the response yourself. If `response.redirected` is true, set `window.location = response.url` to navigate; otherwise handle the failure case, such as showing a login error.",
+  "chunk": 278
+ },
+ {
+  "question": "How can I make my Flask app send JSON instead of the default HTML pages whenever an HTTP error happens, and what should I watch out for when doing that globally?",
+  "answer": "Register an error handler for the HTTPException base class that builds on e.get_response() to keep the proper status code and headers, then replaces the body with JSON containing the error's code, name, and description and sets the content type to application/json. Be careful, because such a handler also fires for errors you didn't raise yourself, like 404 and 405 during routing, so it must preserve the HTTP error information.",
+  "chunk": 170
+ },
+ {
+  "question": "My Flask endpoint sends emails and crunches uploaded files, and users are stuck waiting for the response. What's the recommended way to offload that work so the request can return right away?",
+  "answer": "Use a task queue such as Celery to hand the data off to a separate process that runs the work in the background, so the request returns immediately instead of waiting for completion.",
+  "chunk": 240
+ }
+]

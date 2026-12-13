@@ -17,3 +17,4 @@ Code for the book *15 Real World Projects* by ML Manuals. One folder per project
 | 11. Support Agent with Tools and Human Approval | [project11_support_agent](project11_support_agent) |
 | 12. Research Agent with MCP | [project12_research_agent](project12_research_agent) |
 | 13. Data Pipeline Feeding a Model and a Retrieval Index | [project13_data_pipeline](project13_data_pipeline) |
+| 14 | [Evals, red teaming and monitoring](project14_evals_monitoring) | Release scorecard, 36 attacks, monitor replay |
