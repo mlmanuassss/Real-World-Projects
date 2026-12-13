@@ -10,3 +10,4 @@ Code for the book *15 Real World Projects* by ML Manuals. One folder per project
 | 4. Movie Recommender | [project04_movie_recommender](project04_movie_recommender) |
 | 5. Image Classifier with Transfer Learning | [project05_image_classifier](project05_image_classifier) |
 | 6. Fruit Detector for Your Own Objects | [project06_fruit_detector](project06_fruit_detector) |
+| 7. Support Ticket Classifier with BERT | [project07_ticket_classifier](project07_ticket_classifier) |
