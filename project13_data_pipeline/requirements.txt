@@ -1,0 +1,6 @@
+duckdb
+pandas
+scikit-learn
+scipy
+numpy
+pytest
