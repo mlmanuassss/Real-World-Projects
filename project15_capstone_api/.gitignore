@@ -1,0 +1,6 @@
+artifacts/
+*.db
+__pycache__/
+.pytest_cache/
+ca-bundle.crt
+Dockerfile.sandbox

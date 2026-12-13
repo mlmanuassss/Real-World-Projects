@@ -1,0 +1,6 @@
+fastapi==0.168.0
+uvicorn[standard]
+numpy
+onnxruntime
+tokenizers
+google-genai

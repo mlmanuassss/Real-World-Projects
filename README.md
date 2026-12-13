@@ -18,3 +18,4 @@ Code for the book *15 Real World Projects* by ML Manuals. One folder per project
 | 12. Research Agent with MCP | [project12_research_agent](project12_research_agent) |
 | 13. Data Pipeline Feeding a Model and a Retrieval Index | [project13_data_pipeline](project13_data_pipeline) |
 | 14. Evals, Red Teaming and Monitoring for the Help Desk Bot | [project14_evals_monitoring](project14_evals_monitoring) |
+| 15. Capstone: Ship the Help Desk as a Service | [project15_capstone_api](project15_capstone_api) |
