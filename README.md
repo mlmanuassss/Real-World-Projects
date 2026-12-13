@@ -7,3 +7,4 @@ Code for the book *15 Real World Projects* by ML Manuals. One folder per project
 | 1. Delivery Time Predictor | [project01_delivery_time](project01_delivery_time) |
 | 2. Customer Churn with Boosting and SHAP | [project02_churn_shap](project02_churn_shap) |
 | 3. Store Sales Forecasting | [project03_sales_forecast](project03_sales_forecast) |
+| 4. Movie Recommender | [project04_movie_recommender](project04_movie_recommender) |
