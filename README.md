@@ -8,3 +8,4 @@ Code for the book *15 Real World Projects* by ML Manuals. One folder per project
 | 2. Customer Churn with Boosting and SHAP | [project02_churn_shap](project02_churn_shap) |
 | 3. Store Sales Forecasting | [project03_sales_forecast](project03_sales_forecast) |
 | 4. Movie Recommender | [project04_movie_recommender](project04_movie_recommender) |
+| 5. Image Classifier with Transfer Learning | [project05_image_classifier](project05_image_classifier) |
