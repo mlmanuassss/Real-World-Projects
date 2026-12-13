@@ -13,3 +13,4 @@ Code for the book *15 Real World Projects* by ML Manuals. One folder per project
 | 7. Support Ticket Classifier with BERT | [project07_ticket_classifier](project07_ticket_classifier) |
 | 8. Teaching a Small LLM with LoRA | [project08_lora_sql](project08_lora_sql) |
 | 9. Help Desk Bot with Evals and Guardrails | [project09_rag_helpdesk](project09_rag_helpdesk) |
+| 10. Receipt and Invoice Extractor | [project10_invoice_extractor](project10_invoice_extractor) |
